@@ -1,4 +1,4 @@
-Start the project:
+*Start the project:*
 1. cd terraform
 2.  terraform validate (To validate the code)
 3.  terraform plan (To see the plan what is going to happen in the aws when you apply)
