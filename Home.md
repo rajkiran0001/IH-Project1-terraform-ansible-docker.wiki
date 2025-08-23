@@ -33,14 +33,14 @@
 2. port mappings (8080:80)
 3. you need to ssh into the instance and do docker logs <container name> and see why it is not running
 # Useful commands
-docker exec -it  <posgres -container id> bash
-psql -U postgres  (to go inside postgres)
-postgres=# SELECT * FROM votes;"	
+docker exec -it  <posgres -container id> bash \
+psql -U postgres  (to go inside postgres) \
+postgres=# SELECT * FROM votes;" \	
 docker ps | grep redis
 0.0.0.0:6379->6379/tcp 
-docker run -d --name redis -p 6379:6379 redis
-redis-cli -h localhost ping
+docker run -d --name redis -p 6379:6379 redis \
+redis-cli -h localhost ping \
 Pong
-ansible all -i inventory.ini -m ping (to ping all the servers for checking connections)
-ssh -vvv public (shows each step)
+ansible all -i inventory.ini -m ping (to ping all the servers for checking connections) \
+ssh -vvv public (shows each step) \
 
