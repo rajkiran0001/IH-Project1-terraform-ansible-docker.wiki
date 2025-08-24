@@ -18,6 +18,8 @@
 5. cd ansible 
 6.  ansible-playbook -i inventory.ini deploy_app.yml
 7. Go to aws public instance(vote+result app and run http://<ip-address>:8080 (vote app) http://<ip-address>:8080 (resultapp) 
+8. create lock file based on the file backend.tf (add LockId as partitionKey)
+9. state file is automatically created in S3 based on the file backend.tf
 # *What to know in terraform:*
 1. in the global main.tf file, the data is received from the module's output file and then sent them to the modules through variable declaration
 2. first always do terraform plan and check what modification terraform is going to do in the aws
