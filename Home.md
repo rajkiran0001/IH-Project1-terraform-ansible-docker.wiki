@@ -10,7 +10,9 @@
 <img width="618" height="407" alt="image" src="https://github.com/user-attachments/assets/99dadef1-b38f-4545-ab92-bd1f9d2bd2a2" />
 ````
 * you can do ssh backend - to ssh into backend
-
+Run through Git CI/CD Pipeline:
+1. you change the code in env/prod or env/dev and push it to main branch. Git will automatically start the pipeline - Go to github repo and see in github Actions
+Run locally:
 1. cd terraform
 2.  terraform validate (To validate the code)
 3.  terraform plan (To see the plan what is going to happen in the aws when you apply)
