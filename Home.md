@@ -12,6 +12,7 @@
 * you can do ssh backend - to ssh into backend \
 Run through Git CI/CD Pipeline: \
 1. you change the code in env/prod or env/dev and push it to main branch. Git will automatically start the pipeline - Go to github repo and see in github Actions
+2. You can also rerun the action in the github repository - go to actions on top right - rerun jobs
 Run locally:
 1. cd terraform
 2.  terraform validate (To validate the code)
