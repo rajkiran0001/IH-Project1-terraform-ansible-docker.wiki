@@ -48,4 +48,130 @@ redis-cli -h localhost ping \
 Pong
 ansible all -i inventory.ini -m ping (to ping all the servers for checking connections) \
 ssh -vvv public (shows each step) \
+Others
+# Normal Docker: here the worker, redis and db are in backend network, vote and result are in both frontend and backend network -> worker can communicate to redis and db throung the DB_HOST name because they are in same network
+```version: '3.8'
 
+services:
+  vote:
+    build: 
+      context: ./vote
+      target: dev
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck: 
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - ./vote:/usr/local/app
+    ports:
+      - "8080:80"
+    networks:
+      - front-tier
+      - back-tier
+
+  result:
+    build: ./result
+    entrypoint: nodemon --inspect=0.0.0.0 server.js
+    depends_on:
+      db:
+        condition: service_healthy 
+    volumes:
+      - ./result:/usr/local/app
+    ports:
+      - "8081:80"
+      - "127.0.0.1:9229:9229"
+    networks:
+      - front-tier
+      - back-tier
+
+  worker:
+    build: 
+      context: ./worker
+      dockerfile: Dockerfile
+    depends_on:
+      redis:
+        condition: service_healthy 
+      db:
+        condition: service_healthy 
+    environment:
+      - DB_HOST=db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=postgres
+      - REDIS_HOST=redis
+    networks:
+      - back-tier
+
+
+  redis:
+    image: redis:alpine
+    volumes:
+      - "./healthchecks:/healthchecks"
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: "5s"
+      timeout: "5s"
+      retries: 3
+    networks:
+      - back-tier
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "postgres"
+    volumes:
+      - "db-data:/var/lib/postgresql/data"
+      - "./healthchecks:/healthchecks"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: "5s"
+      timeout: "5s"
+      retries: 5
+    networks:
+      - back-tier
+
+volumes:
+  db-data:
+
+networks:
+  front-tier:
+  back-tier:
+```
+# Ansible
+here the worker, redis in one private instance and db is in another private instance and, vote and result are in public instance and bastion needs to ssh into all of them so port is exposed-> worker can communicate to redis and db throung the DB_HOST name because they are in same network
+ ``` - name: Run redis container
+      docker_container:
+        name: redis
+        image: redis
+        ports:
+          - "6379:6379"
+        env:
+          PG_HOST: "10.0.2.95" 
+          PG_PORT: "5432" 
+          PG_USER: "postgres" 
+          PG_PASSWORD: "postgres" 
+          PG_DATABASE: "postgres"        
+        state: started
+        restart_policy: always
+
+    - name: Run worker container
+      docker_container:
+        name: worker
+        image: rajdoc111/raj-two-worker:latest
+        env:
+          REDIS_HOST: "10.0.2.121"
+          REDIS_PORT: "6379"
+          DB_HOST: "10.0.2.95"
+          DB_PORT: "5432"
+          DB_USERNAME: "postgres"
+          DB_PASSWORD: "postgres"
+          DB_NAME: "postgres"
+        state: started
+        restart_policy: always     
+```
